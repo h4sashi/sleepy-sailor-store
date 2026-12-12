@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sleepy Sailor — Store</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
+</head>
+
+<body>
+    <header><a class="brand" href="/"><img src="./logo.png" alt="Sleepy Sailor Interactive" width="66"
+                height="80"><small>STORE</small></a>
+        <nav><a href="#catalog">Store</a><button id="cartToggle">Cart <span id="count">0</span></button></nav>
+    </header>
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">01 / GAME COLLECTION</p>
+                <h1>COLD STATE<span>.</span></h1>
+                <p>Gear up for the next mission. Discover operators, takedowns, bundles and coins.</p><a class="cta"
+                    href="#catalog">Explore the store <span>↘</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="target"></div>
+                <div class="cross">+</div>
+                <div class="art-label">FIELD SUPPLY<br>SS / 001</div>
+            </div>
+        </section>
+        <section id="catalog">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">FIELD SUPPLY / 01</p>
+                    <h2>Field supply</h2>
+                </div>
+                <p>NGN · Nigerian Naira</p>
+            </div>
+            <nav class="category-tabs" aria-label="Product categories" id="filters"><button type="button"
+                    data-category="all" aria-pressed="true">All</button><button type="button" data-category="bundles"
+                    aria-pressed="false">Bundles</button><button type="button" data-category="characters"
+                    aria-pressed="false">Characters</button><button type="button" data-category="takedowns"
+                    aria-pressed="false">Takedowns</button><button type="button" data-category="coins"
+                    aria-pressed="false">Coins</button></nav>
+            <div id="products"></div>
+            <p class="notice">Illustrative catalogue. Product names, unlock IDs, bundle contents and pricing are
+                illustrative and not final. This storefront is not connected to live game accounts.</p>
+        </section>
+        <section class="info">
+            <div><b>01 / Secure checkout</b>
+                <p>Payments are handled by Paystack when configured.</p>
+            </div>
+            <div><b>02 / Account delivery</b>
+                <p>Live delivery requires verified Cold State account integration.</p>
+            </div>
+            <div><b>03 / Support</b>
+                <p>Keep your transaction reference for payment enquiries.</p>
+            </div>
+        </section>
+    </main>
+    <footer><span>© Sleepy Sailor Interactive</span><span>Independent games. Official storefront concept.</span>
+    </footer>
+    <dialog id="cart">
+        <div class="drawer-head">
+            <h2>Your cart</h2><button id="closeCart" aria-label="Close cart">×</button>
+        </div>
+        <div id="items"></div>
+        <div class="total">Total <strong id="total">₦0</strong></div>
+        <form id="checkout"><label>Email address<input type="email" name="email" required autocomplete="email"
+                    placeholder="you@example.com"></label><label>Player ID (demo only)<input name="playerId" required
+                    maxlength="100" placeholder="Your player ID"></label><button class="cta" type="submit"
+                id="pay">Continue to checkout</button></form>
+        <p id="status" role="status"></p>
+    </dialog>
+</body>
+
+</html>
