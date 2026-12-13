@@ -1,12 +1,9 @@
-# Sleepy Sailor Store
-Responsive vanilla HTML/CSS/JS storefront and Node 22+ backend. No dependencies. Run `npm start` and open http://localhost:3000. Without a key, checkout creates a demo order without charging. Catalogue is illustrative.
+# Sleepy Sailor Store — guest checkout prototype
 
-## Paystack sandbox
-Copy `.env.example` to `.env`, add your own `sk_test_` key and a public HTTPS base URL (for callbacks). Set the Paystack test webhook to `https://YOUR-HOST/api/webhook`. Restart. The server initializes checkout, verifies callback and signed webhook events against the stored order amount, currency, reference and test domain. Test payment records live in `data/`. Never share keys. Live keys are deliberately rejected.
+Requires Node.js 18+. No dependencies. Run `npm start` and visit http://localhost:3000. Alternatively serve the public directory with any static web server.
 
-## Before production
-This is not a live store: player IDs are self-entered, not authenticated; no currency is granted. Integrate actual Cold State authentication, derive player ID from server-verified token, replace local JSON with PostgreSQL, use unique transaction references and atomic idempotent fulfillment, add rate limits and request logging, reconciliation, refund handling, data retention, support and legal policies, and verify platform billing rules. Add a protected wallet/inventory API for Unity. Replace text branding and abstract graphic with approved studio assets. Set final products/prices. Deploy behind HTTPS and protect secrets. No repository or existing website was modified. Test integration requires your own Paystack key; no real payment was attempted.
+Includes game navigation, nine provisional products, category filters, guest checkout, coin quantity, recipient review, and illustrative SVG artwork. No real payments or Player ID verification. No personal details are transmitted or persisted by the demo.
 
-## Expanded catalogue
-Four categories: bundles (character + takedown + coins), characters, takedowns and coins. All sample unlock IDs and prices need mapping to actual game assets. Orders snapshot the server-side grant definitions and unit prices; they do not deliver entitlements yet. Non-currency SKUs are limited to one per order; ownership and overlapping bundle/standalone entitlements must be checked at production checkout. Abstract icons are placeholders.
-# sleepy-sailor-store
+To add games, extend the games and products arrays in public/app.js, assigning each product its gameId. Replace placeholder artwork and prices with approved assets. For production, move catalogue/pricing to the server and implement per-game PlayFab recipient validation, Paystack initialization (server-calculated amounts), verified webhooks, durable orders, idempotent fulfillment, and secure guest order lookup. Keep all credentials server-side. Do not enable live payments until tested. See the prior commerce integration handoff for payment and fulfillment safety requirements, excluding storefront authentication.
+
+This is a standalone reconstruction of the interactive preview, not a patch of the currently deployed store. No deployment has been performed.
