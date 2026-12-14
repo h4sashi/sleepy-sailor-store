@@ -9,3 +9,5 @@
 .product .desc{min-height:48px;height:auto}
 .product .buy:disabled{cursor:default;opacity:.65}
 @media(max-width:600px){.sectionhead{gap:12px;flex-wrap:wrap}.tabs{overflow-x:auto}.test-notice{font-size:13px}}
+
+.product.linked-product{outline:2px solid var(--gold,#c8a35d);outline-offset:4px}

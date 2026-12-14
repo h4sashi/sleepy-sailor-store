@@ -26,7 +26,8 @@ function render(){
  }
  const g=games.find(g=>g.id===game),items=products.filter(p=>p.gameId===game&&(category==='All items'||p.cat===category));
  const testMode=products.some(p=>p.paymentMode==='test'&&p.testOnly);
- main.innerHTML=`<section class="hero"><div class="eyebrow">OFFICIAL IN-GAME STORE</div><h1>${g.name.toUpperCase()}</h1><p>${g.description}</p><span class="eyebrow">DIRECT TO YOUR GAME ACCOUNT</span></section><section class="content">${testMode?'<div class="test-notice" role="status"><b>PAYSTACK TEST MODE</b> · Use test payment details. No real money is charged.</div>':''}<div class="sectionhead"><h2>Browse items</h2><span class="muted">NGN ₦ · IN-GAME COINS</span></div><div class="tabs">${['All items','Bundles','Characters','Weapons','Takedowns','Coins'].map(c=>`<button data-cat="${c}" class="${category===c?'active':''}">${c.toUpperCase()}</button>`).join('')}</div><div class="grid">${items.map(productCard).join('')}</div><div class="banner"><b>No store account required.</b><br>For Paystack purchases, enter your Player ID and email. Coin-priced items are purchased inside Cold State.</div><p class="muted">Included operatives: ${products.filter(p=>p.cat==='Characters'&&p.purchaseType==='included').map(p=>p.name).join(', ')}. Character and weapon purchases change appearance without a stat bonus. Coin alternatives are shown where available. ${testMode?'Cash prices shown here are for testing only.':''}</p></section>`;
+ const updating=products.some(p=>p.catalogueReady===false);
+ main.innerHTML=`<section class="hero"><div class="eyebrow">OFFICIAL IN-GAME STORE</div><h1>${g.name.toUpperCase()}</h1><p>${g.description}</p><span class="eyebrow">DIRECT TO YOUR GAME ACCOUNT</span></section><section class="content">${testMode?'<div class="test-notice" role="status"><b>PAYSTACK TEST MODE</b> · Use test payment details. No real money is charged.</div>':''}${updating?'<div class="test-notice" role="status">Prices are being updated. Please check back shortly.</div>':''}<div class="sectionhead"><h2>Browse items</h2><span class="muted">NGN ₦ · IN-GAME COINS</span></div><div class="tabs">${['All items','Bundles','Characters','Weapons','Takedowns','Coins'].map(c=>`<button data-cat="${c}" class="${category===c?'active':''}">${c.toUpperCase()}</button>`).join('')}</div><div class="grid">${items.map(productCard).join('')}</div><div class="banner"><b>No store account required.</b><br>For Paystack purchases, enter your Player ID and email. Coin-priced items are purchased inside Cold State.</div><p class="muted">Included operatives: ${products.filter(p=>p.cat==='Characters'&&p.purchaseType==='included').map(p=>p.name).join(', ')}. Character and weapon purchases change appearance without a stat bonus. Coin alternatives are shown where available. ${testMode?'Cash prices shown here are for testing only.':''}</p></section>`;
 }
 function open(html){modal.innerHTML=html;if(!modal.open)modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}
 async function api(path,options={}) {
@@ -34,7 +35,7 @@ async function api(path,options={}) {
  const value=await response.json();if(!response.ok)throw Error(message(value.error));return value;
 }
 function message(code) {
- return ({included_in_build:'These animations are already included in the current game build.',product_unavailable:'This item is not available yet.',test_product_requires_test_mode:'This item is available in test mode only.',checkout_disabled:'Checkout is not available yet.',player_not_found:'Player ID was not found. Open the game to sync your profile, then try again.',migration_required:'This player is not ready for store purchases yet.',already_owned:'This player already owns an item in this purchase.',item_reserved:'A purchase for this item is already pending. Keep your payment reference for support.'})[code]||'Unable to complete this request. Please retry or contact purchase support.';
+ return ({catalogue_update_required:'The new catalogue is being installed. Please try again shortly.',included_in_build:'These animations are already included in the current game build.',product_unavailable:'This item is not available yet.',test_product_requires_test_mode:'This item is available in test mode only.',checkout_disabled:'Checkout is not available yet.',player_not_found:'Player ID was not found. Open the game to sync your profile, then try again.',migration_required:'This player is not ready for store purchases yet.',already_owned:'This player already owns an item in this purchase.',item_reserved:'A purchase for this item is already pending. Keep your payment reference for support.'})[code]||'Unable to complete this request. Please retry or contact purchase support.';
 }
 function checkout(p,previous={}) {
  if(!p.enabled||p.purchaseType!=='cash')return;
@@ -94,6 +95,15 @@ async function boot() {
   if(reference&&/^cs_[a-f0-9]{40}$/.test(reference)) {
    const token=sessionStorage.getItem('sleepy-order:'+reference);
    if(token)watchOrder(reference,token);else {open('<div class="modalhead"><h2>Purchase support</h2><button class="close">×</button></div><p id="missing-receipt"></p>');$('#missing-receipt').textContent='Open the purchase in the browser used for checkout, or contact support with reference '+reference;}
+   return;
+  }
+  const sku=new URL(location.href).searchParams.get('sku');
+  const target=products.find(p=>p.id===sku);
+  if(target) {
+   game=target.gameId;category=target.cat;render();
+   const card=Array.from(main.querySelectorAll('[data-sku]')).find(card=>card.dataset.sku===target.id);
+   if(card){card.classList.add('linked-product');card.scrollIntoView({block:'center',behavior:'instant'});}
+   if(target.enabled&&target.purchaseType==='cash')checkout(target);
   }
  }catch(error){main.textContent=error.message;}
 }
