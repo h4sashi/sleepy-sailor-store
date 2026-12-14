@@ -42,6 +42,7 @@ try {
  assert.equal(await page.locator('[data-sku="bundle:covert_pack"] img').count(),2);
  const portrait=await page.request.get(origin+'/portraits/switch.png');assert.equal(portrait.status(),200);
  assert.equal((await page.request.get(origin+'/portraits/not-a-portrait.png')).status(),404);
+ await page.locator('[data-game-item="takedown:silent_approach"]').click();await page.locator('#modal').getByText(/3,000 coins/).waitFor();await page.locator('.close').click();
  await page.locator('[data-game-item="character:lowtide"]').click();await page.locator('#modal').getByText(/400 coins/).waitFor();await page.locator('.close').click();
  await page.screenshot({path:'/private/tmp/sleepy-store-split/desktop.png',fullPage:true});
  await page.getByRole('button',{name:'TAKEDOWNS',exact:true}).click();assert.equal(await page.locator('.product').count(),3);
