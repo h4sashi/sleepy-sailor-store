@@ -1,5 +1,8 @@
 # Sleepy Sailor Store
 
+The current `fair-value-v1` catalogue has 29 products: three included characters, a starter weapon, affordable cash appearances and selected coin alternatives. Weapon prices and a Weapons filter are supported. Existing takedown animations are clearly marked already playable and cannot start a duplicate checkout. The API remains authoritative; deploy the backend catalogue migration before expecting the new prices in production.
+
+
 The storefront at https://store.sleepysailor.xyz is served by Vercel. This repository owns the frontend, logo and character portraits previously served by the Commerce backend. It displays the API catalogue, validates the guest's Player ID, starts Paystack checkout, and checks token-protected order delivery. Prices, availability, payment verification and fulfillment remain authoritative on the backend.
 
 ## Deployment
@@ -14,4 +17,4 @@ The payment return must use the same browser and storefront origin used to start
 
 Use Node 24. Run `npm ci`, then `npm start` and open http://localhost:3000. The local server serves the frontend and proxies APIs to Render. Override `COMMERCE_API_ORIGIN` to point at a local Commerce server, for example `COMMERCE_API_ORIGIN=http://127.0.0.1:3001 npm start`.
 
-`npm test` checks static routes, callbacks and API forwarding. `npm run test:browser` exercises the 20-product catalogue, portraits, responsive layout, category filters, guest validation, checkout, receipt tokens and delivery with a local fixture API and a mocked Paystack page. It never creates a real order or payment. It uses Chrome at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; override `CHROME_PATH` for another Chromium executable.
+`npm test` checks static routes, callbacks and API forwarding. `npm run test:browser` exercises the 29-product catalogue, portraits, responsive layout, category filters, guest validation, checkout, receipt tokens and delivery with a local fixture API and a mocked Paystack page. It never creates a real order or payment. It uses Chrome at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; override `CHROME_PATH` for another Chromium executable.
