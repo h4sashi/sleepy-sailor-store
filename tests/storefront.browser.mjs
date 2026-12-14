@@ -5,7 +5,7 @@ import http from 'node:http';
 import { createStoreServer } from '../server.mjs';
 const catalogue=JSON.parse(await readFile(new URL('./fixtures/catalogue.json',import.meta.url),'utf8'));
 let enabled=false,stale=false,delivered=false,submitted,receiptToken;const reference='cs_'+'a'.repeat(40);
-const commerce={products:async()=>catalogue.map(p=>({...p,catalogueReady:!stale,enabled:!stale&&!p.includedInBuild&&enabled&&['credits-100','bundle:covert_pack','takedown:silent_approach','takedown:close_quarters','takedown:blade_work'].includes(p.id)})),recipient:async()=>({publicId:'shadow_7'}),
+const commerce={products:async()=>catalogue.map(p=>({...p,catalogueReady:!stale,enabled:!stale&&!p.includedInBuild&&enabled&&['credits-100','bundle:scout_kit','bundle:covert_pack','bundle:operator_pack','takedown:silent_approach','takedown:close_quarters','takedown:blade_work'].includes(p.id)})),recipient:async()=>({publicId:'shadow_7'}),
  checkout:async input=>{submitted=input;receiptToken=input.receiptToken;return {reference};},
  receipt:async(ref,token)=>{assert.equal(ref,reference);assert.equal(token,receiptToken);return {delivery_state:delivered?'delivered':'pending',initialization_state:'ready',authorization_url:'https://checkout.paystack.com/fixture'};}};
 const backend=http.createServer(async(req,res)=>{
@@ -33,16 +33,19 @@ try {
  await page.getByText('PAYSTACK TEST MODE',{exact:true}).waitFor();
  assert.equal(await page.locator('button[data-game-item]').count(),5);
  assert.equal(await page.locator('[data-sku="character:ahmed"] .price').textContent(),'FREE · INCLUDED');
- assert.equal(await page.locator('[data-sku="bundle:covert_pack"] .price').textContent(),'₦400');
- assert.equal(await page.locator('[data-sku="bundle:operator_pack"] .price').textContent(),'₦600');
+ assert.equal(await page.locator('[data-sku="bundle:covert_pack"] .price').textContent(),'₦2,000');
+ assert.equal(await page.locator('[data-sku="bundle:operator_pack"] .price').textContent(),'₦2,500');
  assert.equal(await page.locator('[data-sku="credits-100"] .price').textContent(),'₦100');
+ assert.equal(await page.locator('[data-sku="bundle:scout_kit"] .price').textContent(),'₦1,500');
+ for(const [name,pack] of [['scout_kit','SILENT APPROACH'],['covert_pack','CLOSE QUARTERS'],['operator_pack','BLADE WORK']])
+  assert.ok((await page.locator(`[data-sku="bundle:${name}"] .desc`).textContent()).includes(pack));
  assert.equal(await page.locator('[data-sku="bundle:covert_pack"] img').count(),2);
  const portrait=await page.request.get(origin+'/portraits/switch.png');assert.equal(portrait.status(),200);
  assert.equal((await page.request.get(origin+'/portraits/not-a-portrait.png')).status(),404);
  await page.locator('[data-game-item="character:lowtide"]').click();await page.locator('#modal').getByText(/400 coins/).waitFor();await page.locator('.close').click();
  await page.screenshot({path:'/private/tmp/sleepy-store-split/desktop.png',fullPage:true});
  await page.getByRole('button',{name:'TAKEDOWNS',exact:true}).click();assert.equal(await page.locator('.product').count(),3);
- for(const [sku,price] of [['takedown:silent_approach','₦150'],['takedown:close_quarters','₦200'],['takedown:blade_work','₦250']])assert.equal(await page.locator(`[data-sku="${sku}"] .price`).textContent(),price);
+ for(const [sku,price] of [['takedown:silent_approach','₦1,500'],['takedown:close_quarters','₦2,000'],['takedown:blade_work','₦2,500']])assert.equal(await page.locator(`[data-sku="${sku}"] .price`).textContent(),price);
  await page.getByRole('button',{name:'WEAPONS',exact:true}).click();assert.equal(await page.locator('.product').count(),9);
  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'ALL ITEMS',exact:true}).click();
  assert.equal(await page.locator('.product').count(),29);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -53,7 +56,7 @@ try {
  await page.goto(origin+'/?sku=takedown%3Ablade_work');await page.getByText('Prices are being updated. Please check back shortly.',{exact:true}).waitFor();
  assert.equal(await page.locator('#modal').isVisible(),false);assert.equal(await page.locator('button[data-buy]:enabled').count(),0);
  stale=false;
- for(const sku of ['takedown:silent_approach','takedown:close_quarters','takedown:blade_work']) {
+ for(const sku of ['takedown:silent_approach','takedown:close_quarters','takedown:blade_work','bundle:scout_kit','bundle:covert_pack','bundle:operator_pack']) {
   await page.goto(origin+'/?sku='+encodeURIComponent(sku));await page.locator('#pid').waitFor();
   assert.equal(await page.locator('#qty').count(),0);assert.equal(submitted,undefined);
   assert.ok((await page.locator('.summary').textContent()).includes(catalogue.find(p=>p.id===sku).name));
